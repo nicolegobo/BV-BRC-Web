@@ -123,7 +123,7 @@ define([
     phageTaxa: [2731619, 10841, 10860, 2842243, 10656, 10659, 10877, 10858],
 
     // Picks the annotation recipe for bacteria, archaea and phages. Other
-    // viruses are left to the submitter, who chooses VIGOR4 or LowVan.
+    // viruses are left to the submitter, who chooses Viruses (viral+).
     setRecipeFromTaxon: function (tax_obj) {
       var lineage = (tax_obj.lineage_ids || []).map(Number);
       var recipe;
@@ -143,12 +143,8 @@ define([
       this.scientific_nameWidget.set('includeBacteria', false);
       this.scientific_nameWidget.set('setBacteriophage', false);
       this.scientific_nameWidget.set('includeViruses', false);
-      if (this.recipe.getValue() == 'viral') {
+      if (this.recipe.getValue() == 'viral+') {
         this.scientific_nameWidget.set('placeHolder', 'e.g. Bat coronavirus');
-        this.scientific_nameWidget.set('includeViruses', true);
-      }
-      else if (this.recipe.getValue() == 'viral-lowvan') {
-        this.scientific_nameWidget.set('placeHolder', 'e.g. Measles morbillivirus');
         this.scientific_nameWidget.set('includeViruses', true);
       }
       else if (this.recipe.getValue() == 'default') {
@@ -251,7 +247,13 @@ define([
         this.phage.set('checked', true);
       }
       */
-      this.recipe.set('value', job_params['recipe']);
+      // Jobs from before viral+ used the VIGOR4 ('viral') or LowVan
+      // ('viral-lowvan') recipes, which the form no longer offers.
+      var recipe = job_params['recipe'];
+      if (recipe === 'viral' || recipe === 'viral-lowvan') {
+        recipe = 'viral+';
+      }
+      this.recipe.set('value', recipe);
       // must set tax_idWidget before scientific_nameWidget
       this.tax_idWidget.set('value', job_params['taxonomy_id']);
       this.tax_idWidget.set('displayedValue', job_params['taxonomy_id']);
