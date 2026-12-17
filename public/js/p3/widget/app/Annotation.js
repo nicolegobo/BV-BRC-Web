@@ -122,17 +122,18 @@ define([
     // (tailed phages) and the other phage families and classes.
     phageTaxa: [2731619, 10841, 10860, 2842243, 10656, 10659, 10877, 10858],
 
-    // Picks the annotation recipe for bacteria, archaea and phages. Other
-    // viruses are left to the submitter, who chooses Viruses (viral+).
+    // Picks the annotation recipe from the taxon, whether predicted or
+    // specified: Bacteria / Archaea, Bacteriophages, or Viruses (viral+)
+    // for every other virus.
     setRecipeFromTaxon: function (tax_obj) {
       var lineage = (tax_obj.lineage_ids || []).map(Number);
       var recipe;
       if (lineage.indexOf(2) >= 0 || lineage.indexOf(2157) >= 0) {
         recipe = 'default';
-      } else if (lineage.indexOf(10239) >= 0 &&
-        (this.phageTaxa.some(function (id) { return lineage.indexOf(id) >= 0; }) ||
-          /phage/i.test(tax_obj.taxon_name || ''))) {
-        recipe = 'phage';
+      } else if (lineage.indexOf(10239) >= 0) {
+        var isPhage = this.phageTaxa.some(function (id) { return lineage.indexOf(id) >= 0; }) ||
+          /phage/i.test(tax_obj.taxon_name || '');
+        recipe = isPhage ? 'phage' : 'viral+';
       }
       if (recipe && recipe !== this.recipe.get('value')) {
         this.recipe.set('value', recipe);
